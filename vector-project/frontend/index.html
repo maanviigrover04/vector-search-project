@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Semantic Search</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      padding: 50px 20px;
+      text-align: center;
+      border-bottom: 1px solid #2a2a4a;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      background: linear-gradient(90deg, #6c63ff, #48cae4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #8888aa;
+      font-size: 1rem;
+    }
+
+    /* ── SEARCH BAR ── */
+    .search-container {
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 50px;
+      padding: 8px 8px 8px 24px;
+      box-shadow: 0 4px 20px rgba(108, 99, 255, 0.2);
+    }
+
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 1rem;
+    }
+
+    .search-box input::placeholder { color: #555577; }
+
+    .search-box button {
+      background: linear-gradient(135deg, #6c63ff, #48cae4);
+      border: none;
+      border-radius: 50px;
+      padding: 12px 28px;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .search-box button:hover { opacity: 0.85; }
+
+    /* ── FILTERS ── */
+    .filters {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filters label { color: #8888aa; font-size: 0.9rem; }
+
+    .filters select {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 8px;
+      color: #ffffff;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    /* ── RESULTS ── */
+    .results-container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    .results-header {
+      color: #8888aa;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .result-card {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .result-card:hover {
+      border-color: #6c63ff;
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-rank {
+      background: linear-gradient(135deg, #6c63ff, #48cae4);
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .score-badge {
+      background: #0f0f1a;
+      border: 1px solid #2a2a4a;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: #48cae4;
+    }
+
+    .score-bar-container {
+      background: #0f0f1a;
+      border-radius: 4px;
+      height: 4px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .score-bar {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #6c63ff, #48cae4);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .card-content {
+      color: #8888aa;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .card-meta {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-tag {
+      background: #0f0f1a;
+      border: 1px solid #2a2a4a;
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      color: #6c63ff;
+    }
+
+    /* ── LOADING ── */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #6c63ff;
+      display: none;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid #2a2a4a;
+      border-top-color: #6c63ff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #555577;
+      display: none;
+    }
+
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>⚡ Semantic Search</h1>
+    <p>Powered by pgvector · PostgreSQL · Sentence Transformers</p>
+  </div>
+
+  <!-- SEARCH BAR -->
+  <div class="search-container">
+    <div class="search-box">
+      <input 
+        type="text" 
+        id="searchInput" 
+        placeholder="Search anything... e.g. 'how do machines learn?'"
+      />
+      <button onclick="search()">Search</button>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <label>Results:</label>
+    <select id="topK">
+      <option value="3">Top 3</option>
+      <option value="5">Top 5</option>
+      
+    </select>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>Searching...</p>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-container">
+    <div class="results-header" id="resultsHeader"></div>
+    <div id="results"></div>
+    <div class="empty-state" id="emptyState">
+      <div class="icon">🔍</div>
+      <p>No results found. Try a different query.</p>
+    </div>
+  </div>
+
+  <script>
+    // Allow pressing Enter to search
+    document.getElementById('searchInput')
+      .addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') search();
+      });
+
+    async function search() {
+      const query = document.getElementById('searchInput').value.trim();
+      const topK  = parseInt(document.getElementById('topK').value);
+
+      if (!query) return;
+
+      // Show loading
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('results').innerHTML = '';
+      document.getElementById('resultsHeader').textContent = '';
+      document.getElementById('emptyState').style.display = 'none';
+
+      try {
+        // Call our FastAPI
+        const response = await fetch('http://localhost:8000/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, top_k: topK })
+        });
+
+        const data = await response.json();
+
+        // Hide loading
+        document.getElementById('loading').style.display = 'none';
+
+        if (data.results.length === 0) {
+          document.getElementById('emptyState').style.display = 'block';
+          return;
+        }
+
+        // Show results count
+        document.getElementById('resultsHeader').textContent =
+          `${data.results.length} results for "${query}"`;
+
+        // Render result cards
+        document.getElementById('results').innerHTML =
+          data.results.map(r => `
+            <div class="result-card">
+              <div class="card-top">
+                <div class="card-rank">${r.rank}</div>
+                <div class="score-badge">Score: ${r.similarity_score}</div>
+              </div>
+              <div class="score-bar-container">
+                <div class="score-bar" style="width: ${r.similarity_score * 100}%"></div>
+              </div>
+              <div class="card-title">${r.title}</div>
+              <div class="card-content">${r.content}</div>
+              <div class="card-meta">
+                ${r.metadata ? Object.entries(JSON.parse(r.metadata || '{}')).map(
+                  ([k, v]) => `<span class="meta-tag">${k}: ${v}</span>`
+                ).join('') : ''}
+              </div>
+            </div>
+          `).join('');
+
+      } catch (err) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('results').innerHTML = `
+          <div style="color: #ff6b6b; text-align: center; padding: 40px;">
+            ❌ Could not connect to API. Make sure api.py is running.
+          </div>`;
+      }
+    }
+  </script>
+
+</body>
+</html>
